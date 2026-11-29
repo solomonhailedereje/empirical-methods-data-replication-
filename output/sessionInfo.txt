@@ -1,0 +1,34 @@
+R version 4.4.1 (2024-06-14 ucrt)
+Platform: x86_64-w64-mingw32/x64
+Running under: Windows 11 x64 (build 26300)
+
+Matrix products: default
+
+
+locale:
+[1] LC_COLLATE=German_Switzerland.utf8  LC_CTYPE=German_Switzerland.utf8   
+[3] LC_MONETARY=German_Switzerland.utf8 LC_NUMERIC=C                       
+[5] LC_TIME=German_Switzerland.utf8    
+
+time zone: Europe/Zurich
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] knitr_1.48     ggplot2_4.0.3  lmtest_0.9-40  zoo_1.8-14     sandwich_3.1-1
+[6] dplyr_1.1.4    haven_2.5.5   
+
+loaded via a namespace (and not attached):
+ [1] vctrs_0.6.5        cli_3.6.5          xfun_0.54         
+ [4] rlang_1.1.6        forcats_1.0.1      generics_0.1.4    
+ [7] textshaping_1.0.4  S7_0.2.0           labeling_0.4.3    
+[10] glue_1.7.0         ragg_1.5.0         hms_1.1.3         
+[13] scales_1.4.0       grid_4.4.1         tibble_3.3.0      
+[16] tzdb_0.5.0         lifecycle_1.0.4    compiler_4.4.1    
+[19] RColorBrewer_1.1-3 pkgconfig_2.0.3    rstudioapi_0.17.1 
+[22] systemfonts_1.3.1  farver_2.1.2       lattice_0.22-6    
+[25] R6_2.5.1           readr_2.1.5        tidyselect_1.2.1  
+[28] pillar_1.11.1      magrittr_2.0.3     withr_3.0.2       
+[31] tools_4.4.1        gtable_0.3.6      
