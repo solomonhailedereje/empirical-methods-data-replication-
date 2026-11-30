@@ -6,7 +6,7 @@ Authors: Áslaug Svavarsdóttir, Matteo Lanfranchini, Solomon Haile Dereje.
 ## Structure
 
 - `Replication Code PS3.R`: single script that runs the whole analysis, from top to bottom
-- `Replication Data/`: the two data files we used (`tables1to4.dta`, `tables5to6.dta`), taken unchanged from the authors' replication package ([openICPSR 116259](https://www.openicpsr.org/openicpsr/project/116259/version/V1/view)). We do not include the authors' code or output.
+- `Replication data/`: the two data files we used (`tables1to4.dta`, `tables5to6.dta`), taken unchanged from the authors' replication package ([openICPSR 116259](https://www.openicpsr.org/openicpsr/project/116259/version/V1/view)). We do not include the authors' code or output.
 - `output/`, `tables/`: figures and LaTeX tables, created by the script
 
 ## How to run
