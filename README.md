@@ -11,7 +11,7 @@ Authors: Áslaug Svavarsdóttir, Matteo Lanfranchini, Solomon Haile Dereje.
 
 ## How to run
 
-Tested with R 4.4.1 and the packages haven, dplyr, sandwich, lmtest, ggplot2 and knitr (exact versions in `output/sessionInfo.txt`). Install the packages first:
+Tested with R 4.4.1 and the packages haven 2.5.5, dplyr 1.1.4, sandwich 3.1-1, lmtest 0.9-40, ggplot2 4.0.3 and knitr 1.48 (full list in output/sessionInfo.txt). Install the packages first:
 
 ```r
 install.packages(c("haven", "dplyr", "sandwich", "lmtest", "ggplot2", "knitr"))
