@@ -38,7 +38,7 @@ print(as.data.frame(table1), digits = 2)
 # Expected: A 3500.67 (N 21), B 3258.99 (N 19); the paper prints B = 3269.94.
 # -----------------------------------------------------------------------------
 print(as.data.frame(t14 %>% filter(maxhigh == 1, block == 1) %>% group_by(odd) %>%
-  summarise(mean_rev = mean(totrev), mean_shifts = mean(shifts), N = n())), digits = 6)
+                      summarise(mean_rev = mean(totrev), mean_shifts = mean(shifts), N = n())), digits = 6)
 
 # -----------------------------------------------------------------------------
 # Table 3: effect of the higher commission (paper eq. 8)
@@ -289,3 +289,25 @@ for (m in list(r1, r2)) {
   cat("N =", nobs(m), "\n\n")
 }
 # Expected: -0.0697 (0.0299); -0.0599 (0.0297); N = 1128
+
+
+# =============================================================================
+# Table 2 of the report: robustness of the Table 5 effort result (LaTeX export)
+# p-values use df = number of clusters - 1; stars: * p<0.1, ** p<0.05, *** p<0.01
+# =============================================================================
+rob_cell <- function(m, cluster) {
+  V  <- vcovCL(m, cluster = cluster, type = "HC1", cadjust = TRUE)
+  ct <- coeftest(m, vcov = V)["high", ]
+  p  <- 2 * pt(-abs(ct[3]), length(unique(cluster)) - 1)
+  stars <- ifelse(p < 0.01, "***", ifelse(p < 0.05, "**", ifelse(p < 0.1, "*", "")))
+  paste0("$", formatC(ct[1], format = "f", digits = 4), "^{", stars, "}$ (",
+         formatC(ct[2], format = "f", digits = 3), ")")
+}
+rob_tab <- rbind(
+  c("Replication, SEs clustered on day", rob_cell(m1, s$datum),     rob_cell(m2, s$datum)),
+  c("SEs clustered on messenger",        rob_cell(m1, s$fahrer),    rob_cell(m2, s$fahrer)),
+  c("Without messengers 7 and 10",       rob_cell(r1, s_rob$datum), rob_cell(r2, s_rob$datum)))
+tex2 <- c("\\begin{tabular}{@{}lcc@{}}", "\\toprule", "& (1) & (2) \\\\", "\\midrule",
+          paste0(rob_tab[, 1], " & ", rob_tab[, 2], " & ", rob_tab[, 3], " \\\\"),
+          "\\bottomrule", "\\end{tabular}")
+writeLines(tex2, "tables/table2_robustness.tex")
