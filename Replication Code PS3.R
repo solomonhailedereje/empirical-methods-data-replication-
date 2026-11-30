@@ -33,6 +33,14 @@ table1 <- t14 %>%
 print(as.data.frame(table1), digits = 2)
 
 # -----------------------------------------------------------------------------
+# ADDED CHECK (pre-period means by group): Table 1 above pools all participants
+# in the pre-period (group 3, period 1, N = 40). Split by A/B (A = odd 1):
+# Expected: A 3500.67 (N 21), B 3258.99 (N 19); the paper prints B = 3269.94.
+# -----------------------------------------------------------------------------
+print(as.data.frame(t14 %>% filter(maxhigh == 1, block == 1) %>% group_by(odd) %>%
+  summarise(mean_rev = mean(totrev), mean_shifts = mean(shifts), N = n())), digits = 6)
+
+# -----------------------------------------------------------------------------
 # Table 3: effect of the higher commission (paper eq. 8)
 # OLS with individual dummies, SEs clustered on messenger.
 # Stata: areg ..., absorb(fahrer) cluster(fahrer); in R: lm + vcovCL with
@@ -72,6 +80,23 @@ print(coeftest(m3, vcov = vcovCL(m3, cluster = t14$fahrer,
                                    c("high", "exp_nt", "block2", "block3"), ])
 
 # -----------------------------------------------------------------------------
+# ADDED CHECK (column 6, two definitions of the non-treated dummy):
+# exp_nt = experiment x (1 - high) vs the authors' own variable `experiment`.
+# Paper col (6): 3.44 (1.610), -0.772 (1.520), -0.74 (0.996), -2.19 (1.090)
+# Expected exp_nt:     3.435 (1.594), -0.629 (1.526), -0.717 (0.995), -2.216 (1.086)
+# Expected experiment: high = 4.064 (0.941); neither reproduces the published column.
+# -----------------------------------------------------------------------------
+for (dn in c("exp_nt", "experiment")) {
+  d <- t14; d$dum <- as.numeric(d[[dn]])
+  m <- lm(shifts ~ high + dum + block2 + block3 + factor(fahrer), data = d)
+  ct <- coeftest(m, vcov = vcovCL(m, cluster = d$fahrer, type = "HC1", cadjust = TRUE))
+  cat(dn, "\n"); print(round(ct[c("high", "dum", "block2", "block3"), 1:2], 3))
+}
+
+# ADDED CHECK (messenger IDs in both firms): expected 0 rows
+print(t14 %>% group_by(fahrer) %>% summarise(k = n_distinct(vebli)) %>% filter(k > 1))
+
+# -----------------------------------------------------------------------------
 # Elasticities (paper p. 309, 311): (effect / mean in treatment period 1) / 0.25
 # Paper: 1.12 (revenue) and 1.34 (shifts), using rounded effects.
 # -----------------------------------------------------------------------------
@@ -101,6 +126,17 @@ for (m in list(m1, m2)) {
   cat("R2 =", round(summary(m)$r.squared, 3), " N =", nobs(m), "\n\n")
 }
 # Paper: col 1 high = -0.0642 (0.030); col 2 high = -0.0601 (0.030)
+
+# -----------------------------------------------------------------------------
+# ADDED CHECK (sample facts for Tables 5/6 and the pre-period)
+# Expected: rows in file 1137, after restrictions 1137, messengers 38, days 60;
+# 15 loss-averse (high_la == 1), 23 not (high_not == 1); 40 participants in the pre-period.
+# -----------------------------------------------------------------------------
+cat("rows in file / after restrictions / messengers / days:",
+    nrow(t56), nrow(s), n_distinct(s$fahrer), n_distinct(s$datum), "\n")
+print(s %>% filter(high_la == 1)  %>% summarise(loss_averse = n_distinct(fahrer)))
+print(s %>% filter(high_not == 1) %>% summarise(not_loss_averse = n_distinct(fahrer)))
+print(t14 %>% filter(maxhigh == 1, block == 1) %>% summarise(pre_period_participants = n_distinct(fahrer)))
 
 # -----------------------------------------------------------------------------
 # Figure 1A: mean log daily revenue by group and period
@@ -313,6 +349,13 @@ for (m in list(m1, m2)) {
   print(round(ct["high", ], 4))
 }
 # Expected: -0.0642 (0.0271); -0.0601 (0.0301)
+
+# ADDED CHECK (p-values with df = clusters - 1, i.e. 38 messenger clusters)
+# Expected: column (1) t = 2.369, p = 0.0232; column (2) t = 1.997, p = 0.0533
+for (m in list(m1, m2)) {
+  ct <- coeftest(m, vcov = vcovCL(m, cluster = s$fahrer, type = "HC1", cadjust = TRUE))["high", ]
+  cat(round(ct[3], 3), round(2 * pt(-abs(ct[3]), n_distinct(s$fahrer) - 1), 4), "\n")
+}
 
 # =============================================================================
 # Robustness 2: Table 5 without messengers 7 and 10 (no group code)
