@@ -2,6 +2,8 @@
 # Replication of Fehr & Goette (2007), "Do Workers Work More if Wages Are High?
 # Evidence from a Randomized Field Experiment", AER 97(1)
 # Pure replication: Tables 1, 3, 5, 6 and Figure 1A.
+# Extension: randomization inference for Table 3, column (1)
+# (Figure 2 of the report) and two robustness checks for Table 5 (Table 2).
 # =============================================================================
 
 library(haven); library(dplyr); library(sandwich)
@@ -9,8 +11,8 @@ library(lmtest); library(ggplot2); library(knitr)
 
 dir.create("output", showWarnings = FALSE)
 
-t14 <- read_dta("tables1to4.dta")   # Tables 1-4: messenger x four-week block
-t56 <- read_dta("tables5to6.dta")   # Tables 5-6, Figure 1: messenger x day
+t14 <- read_dta("Replication data/tables1to4.dta")   # Tables 1-4: messenger x four-week block
+t56 <- read_dta("Replication data/tables5to6.dta")   # Tables 5-6, Figure 1: messenger x day
 
 # exp_nt: dummy for non-treated Veloblitz messengers in the experimental periods
 # (participants in their control period and non-participants), as in the paper's
