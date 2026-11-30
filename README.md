@@ -33,7 +33,7 @@ The script runs in one pass, there is no other script and no separate data-clean
 | Table 3 section (and its LaTeX export `tables/table3_paperstyle.tex`) | Table 1 of the report (replication of the paper's Table 3) |
 | Elasticities section | Elasticities cited in Section 3.1 |
 | Table 5 and Table 6 sections | Effort-per-shift and loss-aversion results cited in Sections 3.1 and 3.2 |
-| Figure 1A section | Figure 1 (`output/figure1a`) |
+| Figure 1A section | Figure 1 (`output/figure1a.pdf`) |
 | Randomization inference section | Figure 2 (`output/figure_ri.png`) |
-| Robustness 1 and 2 | Table 2 of the report (results are printed to the console, not exported) |
+| Robustness 1 and 2 (last section of the script) | Table 2 of the report (`tables/table2_robustness.tex`) |
 | `ADDED CHECK` blocks | Numbers discussed in Appendix A.3 |
