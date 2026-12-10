@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 40%22%3E%3Ccircle cx=%2214%22 cy=%2228%22 r=%229%22 fill=%22none%22 stroke=%22%231d1f22%22 stroke-width=%224%22/%3E%3Ccircle cx=%2250%22 cy=%2228%22 r=%229%22 fill=%22none%22 stroke=%22%231d1f22%22 stroke-width=%224%22/%3E%3Cpath d=%22M14 28L26 14H44L50 28M26 14L32 28L44 14M32 28H14M44 14L42 7%22 fill=%22none%22 stroke=%22%23d6457a%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4@5/600.css">
+<title>Does more pay make you work more?</title>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<style>
+  :root{
+    --ink:#1d1f22; --muted:#5d636b; --line:#d8e2ef; --bg:#eaf2fb; --card:#ffffff;
+    --a:#d6457a; --b:#2f6fb0; --accent:#d6457a; --soft:#eef3fa;
+    --serif: "Source Serif 4",Georgia,serif;
+    --sans: -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;font-size:17px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+  header{padding:64px 0 28px}
+  .kicker{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  h1{font-family:var(--serif);font-size:clamp(34px,5.4vw,52px);line-height:1.08;margin:12px 0 14px;font-weight:600;letter-spacing:-.01em}
+  h2{font-family:var(--serif);font-size:30px;line-height:1.2;margin:0 0 10px;font-weight:600}
+  h3{font-size:16px;margin:0 0 6px}
+  .lede{font-size:20px;color:var(--muted);max-width:820px;margin:0}
+  .byline{margin-top:18px;font-size:14px;color:var(--muted)}
+  section{padding:46px 0;border-top:1px solid var(--line)}
+  .num{font-family:var(--serif);color:var(--accent);font-weight:600;font-size:15px;margin-bottom:4px}
+  p{margin:0 0 14px;max-width:860px}
+  .summary{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:6px;padding:26px 28px;margin:8px 0 10px}
+  .summary h2{font-size:22px;margin-bottom:12px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 6px}
+  .stat{background:var(--soft);border-radius:6px;padding:14px 16px}
+  .stat b{display:block;font-family:var(--serif);font-size:30px;line-height:1.1}
+  .stat span{font-size:14px;color:var(--muted)}
+  .summary ul{margin:6px 0 0;padding-left:20px}
+  .summary li{margin-bottom:6px}
+  /* timeline */
+  .timeline{display:grid;grid-template-columns:110px repeat(4,1fr);gap:6px;margin:20px 0 8px;font-size:14px}
+  .timeline .h{font-weight:600;color:var(--muted);text-align:center;padding:4px 0;font-size:13px}
+  .timeline .lab{font-weight:600;display:flex;align-items:center}
+  .cell{border-radius:5px;padding:10px 6px;text-align:center;background:var(--soft);color:var(--muted)}
+  .cell.boostA{background:var(--a);color:#fff;font-weight:600}
+  .cell.boostB{background:var(--b);color:#fff;font-weight:600}
+  .cell.off{background:transparent;border:1px dashed var(--line)}
+  /* controls */
+  .controls{display:flex;flex-wrap:wrap;gap:16px 26px;align-items:center;margin:14px 0 8px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:3px}
+  .seg button{border:0;background:transparent;font:inherit;font-size:14px;padding:6px 14px;border-radius:999px;cursor:pointer;color:var(--muted)}
+  .seg button.on{background:var(--ink);color:#fff}
+  .seg button:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .ctl-label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;display:block;margin-bottom:4px}
+  .chart{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;margin-top:6px;overflow:hidden}
+  .takeaway{background:var(--soft);border-radius:6px;padding:12px 16px;margin-top:12px;font-size:15.5px}
+  .btn{border:1px solid var(--ink);background:var(--card);font:inherit;font-size:14px;padding:7px 16px;border-radius:6px;cursor:pointer}
+  .btn.primary{background:var(--ink);color:#fff}
+  .btn:disabled{opacity:.4;cursor:default}
+  .counter{font-variant-numeric:tabular-nums;font-size:15px}
+  label.chk{font-size:14px;display:flex;gap:8px;align-items:center;cursor:pointer}
+  /* table */
+  table.reg{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:6px;font-size:15px;margin-top:8px}
+  .reg th,.reg td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .reg th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+  .reg td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .reg tr.key td{font-weight:600}
+  .reg .se{color:var(--muted);font-weight:400;font-size:13.5px}
+  .tnote{font-size:13px;color:var(--muted);margin-top:8px;max-width:none}
+  .sig{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;font-weight:600;white-space:nowrap}
+  .sig.yes{background:#e3f0e6;color:#23683a}.sig.weak{background:#fde7f0;color:#9b2c57}.sig.no{background:#eee;color:#666}
+  /* questions */
+  .qcard{background:var(--card);border:1px solid var(--line);border-radius:6px;margin:14px 0;overflow:hidden}
+  .q{padding:18px 22px}
+  .q .lvl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--accent)}
+  .q p{margin:6px 0 0}
+  summary{cursor:pointer;padding:12px 22px;border-top:1px solid var(--line);font-size:14px;font-weight:600;color:var(--muted);list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▸ ";} details[open] summary::before{content:"▾ ";}
+  .ans{padding:4px 22px 18px;font-size:15.5px}
+  .ans p{max-width:none}
+  .part{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-bottom:6px}
+  .part-intro{padding:40px 0 6px}
+  .pv{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+  .ovb{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px 22px;margin-top:18px}
+  .ovb p{font-size:15.5px}
+  .formula{font-family:var(--serif);font-size:16px !important;background:var(--soft);padding:8px 12px;border-radius:5px;display:inline-block}
+  .slider{display:block;font-size:15px;margin:6px 0 4px}
+  .slider input{width:100%;max-width:520px;display:block;margin-top:8px;accent-color:var(--accent)}
+  .reg td.pub{color:var(--muted)}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:#e3edf8;color:#22558a;margin-left:6px}
+  .ride{position:fixed;top:0;left:0;right:0;height:46px;z-index:50;pointer-events:none;background:rgba(234,242,251,.94);backdrop-filter:blur(4px);border-bottom:1px solid var(--line)}
+  .ride .road{position:absolute;left:0;right:0;bottom:4px;height:3px;background:var(--line)}
+  .ride .done{position:absolute;left:0;bottom:4px;height:3px;background:var(--a);width:0}
+  .ride .bike{position:absolute;bottom:3px;left:0;transform:translateX(0);will-change:transform}
+  .ride .bike.back svg{transform:scaleX(-1)}
+  body{padding-top:46px}
+  .tl{list-style:none;padding:0;margin:4px 0 14px}
+  .tl li{margin:4px 0;font-size:16px}
+  .tl .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:10px;vertical-align:1px}
+  .tech{margin-top:6px}
+  .tech summary{padding:6px 0;border:0;font-size:13px}
+  .tech p{font-size:13px;color:var(--muted);max-width:none;margin:4px 0 8px}
+  .reg th{background:rgba(0,0,0,.04)}
+  .seg,.btn{background:#fff}
+  footer{padding:40px 0 70px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+  footer a{color:inherit}
+  .proto{background:#eef3fb;border:1px solid #c5d5ee;color:#2a4a78;font-size:13px;padding:8px 12px;border-radius:6px;margin-top:10px}
+  @media(max-width:640px){.stats{grid-template-columns:1fr}.timeline{grid-template-columns:70px repeat(4,1fr);font-size:12px}}
+</style>
+</head>
+<body>
+<div class="ride" aria-hidden="true"><div class="road"></div><div class="done"></div><div class="bike"><svg viewBox="0 0 64 40" width="56" height="35" aria-hidden="true">
+  <g class="wheel" style="transform-origin:14px 28px"><circle cx="14" cy="28" r="10" fill="none" stroke="#1d1f22" stroke-width="2.4"/>
+    <path d="M14 18v20M4 28h20M7 21l14 14M21 21L7 35" stroke="#9aa0ad" stroke-width="1"/></g>
+  <g class="wheel" style="transform-origin:50px 28px"><circle cx="50" cy="28" r="10" fill="none" stroke="#1d1f22" stroke-width="2.4"/>
+    <path d="M50 18v20M40 28h20M43 21l14 14M57 21L43 35" stroke="#9aa0ad" stroke-width="1"/></g>
+  <path d="M14 28 L26 14 L44 14 L50 28 M26 14 L32 28 L44 14 M32 28 L14 28 M44 14 L42 7 M38 7h7 M26 14 L24 9 M21 9h7" fill="none" stroke="var(--a)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="5" y="4" width="15" height="10" rx="1.5" fill="var(--b)"/><path d="M5 9h15" stroke="#fff" stroke-width="1"/>
+  <path d="M12 14 L16 20" stroke="#1d1f22" stroke-width="1.6"/>
+</svg></div></div>
+<div class="wrap">
+
+<header>
+  <div class="kicker">A replication of Fehr &amp; Goette (2007), <i>American Economic Review</i></div>
+  <h1>Does more pay make you work more?</h1>
+  <p class="lede">What happens when you raise the pay of bike couriers for just four weeks? A field experiment in Zurich gives a surprisingly clear answer.</p>
+  <div class="byline">By <b>AsSoMa</b> · Empirical Methods, University of Zurich, 2026</div>
+</header>
+
+<!-- ============================ THE ORIGINAL STUDY ============================ -->
+<div class="summary" id="summary">
+  <div class="part">Part 1 · The original study</div>
+  <h2>What Fehr and Goette did, and what they found</h2>
+  <p><b>The question.</b> If your pay goes up for a short time, do you work more? Standard theory says yes: it pays to work when work is well paid. Earlier studies found small responses, partly because most workers can't choose their hours and wage changes are rarely random.</p>
+  <p><b>The experiment.</b> Bike messengers at the Zurich courier firm Veloblitz choose their own shifts and are paid only by commission. The 42 messengers who agreed to take part were split by their staff number: odd numbers went to Group A, even numbers to Group B. Staff numbers were handed out by start date, so the split is plausibly unrelated to how much anyone works, and the authors treat it as random. Each group got a roughly 25% higher commission for four weeks:</p>
+  <ul class="tl">
+    <li><span class="dot" style="background:var(--a)"></span><b>Group A</b> (odd numbers): 25% higher commission in <b>September 2000</b></li>
+    <li><span class="dot" style="background:var(--b)"></span><b>Group B</b> (even numbers): 25% higher commission in <b>November 2000</b></li>
+    <li><span class="dot" style="background:#c5c7d3"></span>All other times both groups had normal pay. October was a break between the two periods.</li>
+  </ul>
+  <p>In each period, the group without the raise shows what the treated group would have done without it.</p>
+  <p style="margin-bottom:6px"><b>What the paper reports.</b></p>
+  <ul>
+    <li>Revenue over four weeks rises by roughly <b>CHF 1,000</b> (about 28%), driven by about <b>four extra shifts</b>.</li>
+    <li>Revenue <i>per shift</i> falls by roughly <b>6%</b>, a sign of less effort during each shift.</li>
+    <li>The drop in effort is concentrated among messengers who were <b>loss-averse</b> in a separate lottery game (about −10%), people who act as if losses hurt more than equal gains feel good.</li>
+  </ul>
+</div>
+
+<div class="part-intro">
+  <div class="part">Part 2 · Our replication</div>
+  <p>We re-estimated the paper&rsquo;s results from the authors&rsquo; public data. <b>All charts and numbers below are our own estimates.</b> Where the paper reports the same quantity, we show the published value next to ours.</p>
+</div>
+
+<!-- ============================ CHART 1 ============================ -->
+<section id="more">
+  <div class="num">01</div>
+  <h2>When pay went up, the treated group pulled ahead</h2>
+  <p>Our group averages by period. Switch between the three measures; filled dots mark the group being paid more in that period.</p>
+  <div class="controls">
+    <div><span class="ctl-label">Show</span>
+      <div class="seg" id="c1-seg">
+        <button data-k="revenue" class="on">Revenue (CHF / 4 weeks)</button>
+        <button data-k="shifts">Shifts worked</button>
+        <button data-k="rps">Revenue per shift (CHF)</button>
+      </div>
+    </div>
+  </div>
+  <div class="chart" id="chart1" style="height:380px"></div>
+  <div class="takeaway" id="c1-take"></div>
+  <p class="tnote" id="c1-note">Revenue and shifts reproduce the group means in the paper&rsquo;s Table 1. The one exception is Group B before the experiment: we get CHF 3,259, the paper prints 3,269.94. The paper&rsquo;s own A&ndash;B difference (241.67) implies 3,259, so this is likely a typo in the paper. Revenue per shift corresponds to the paper&rsquo;s Figure 1A, which plots the log; we show the average in CHF.</p>
+</section>
+
+<!-- ============================ TABLE (static) ============================ -->
+<section id="table">
+  <div class="num">02</div>
+  <h2>Our numbers match the paper&rsquo;s</h2>
+  <p>What a 25% raise did, according to our re-analysis and to the original paper. The <i>likely range</i> is where the true effect probably lies (95% confidence): the narrower it is, and the further from zero, the more certain we can be that the effect is real.</p>
+  <div id="main-table"></div>
+  <div class="tnote" id="t-note"></div>
+</section>
+
+<!-- ============================ LOSS AVERSION ============================ -->
+<section id="loss">
+  <div class="num">03</div>
+  <h2>Who cut back effort, and can we trust that?</h2>
+  <p>Change in revenue per shift under the raise (on shifts fixed before the experiment), for loss-averse messengers and the rest. Our estimates; lines show 95% confidence intervals.</p>
+  <div class="chart" id="chart4" style="height:280px"></div>
+  <div class="ovb">
+    <h3>Why this is weaker evidence than the main result</h3>
+    <p>The raise was assigned by the experiment, but loss aversion was not: messengers chose how to play the lottery. Loss-averse messengers may differ in other ways that also change how they react to the raise. For example, less experienced messengers might be more likely to turn down the lottery <i>and</i> tire more when they take extra shifts. Then part of the gap reflects inexperience, and the chart <b>overstates</b> the role of loss aversion.</p>
+    <p class="formula">bias = (extra effort drop from inexperience) × (difference in the share of inexperienced messengers)</p>
+    <p id="ovb-take" style="margin-bottom:0"></p>
+  </div>
+</section>
+
+<!-- ============================ CHART 3 (extension) ============================ -->
+<section id="luck">
+  <div class="num">04</div>
+  <h2>Could this just be luck? Shuffle the groups and see</h2>
+  <p><b>Our extension (not in the original paper).</b> With only 42 messengers, maybe Group A just happened to contain a few hard workers. Here is a direct test. If the raise had no effect at all, it wouldn't matter who we <i>call</i> Group A or Group B. So we randomly relabel the messengers, re-estimate the "effect", and repeat. If the real result is unusual among these fake ones, luck is an unlikely explanation. The test treats the odd/even split as if it were random, the same assumption the authors need.</p>
+  <p style="font-size:15px;color:var(--muted)"><b>How each shuffle works:</b> we randomly reassign the 42 messengers to Group A (22 messengers) and Group B (20), work out who would then have had the raise in each period, and re-run the same regression as the main result (Table 3, column 1).</p>
+  <div class="controls">
+    <button class="btn primary" id="ri-1">Shuffle once</button>
+    <button class="btn" id="ri-100">Shuffle 100×</button>
+    <button class="btn" id="ri-all">Run all 2,000</button>
+    <button class="btn" id="ri-reset">Reset</button>
+    <span class="counter" id="ri-count"></span>
+  </div>
+  <div class="chart" id="chart3" style="height:380px"></div>
+  <div class="takeaway" id="ri-take">Press <b>Shuffle once</b> to start.</div>
+  <div class="proto" id="ri-proto">Prototype note: these 2,000 draws come from a Python re-run (seed 1). Replace them with the draws from your R script so the numbers match the report exactly (p = 0.0005, SD 310.8).</div>
+</section>
+
+<!-- ============================ QUESTIONS ============================ -->
+<section id="questions">
+  <div class="num">05</div>
+  <h2>Test yourself: three exam-style questions</h2>
+  <p>The questions get harder as you go. Try each one before opening the answer.</p>
+
+  <div class="qcard"><div class="q"><div class="lvl">Question 1 · Interpretation</div>
+    <p>Among participants, the higher commission raises four-week revenue by CHF 1,034 and shifts by 3.99. In the first treatment period, the average messenger earned CHF 3,569 over 11.9 shifts, and the raise was 25%. (a) Compute the elasticities of revenue and of shifts with respect to the commission rate. (b) Without running any regression on effort, what must be true about revenue per shift?</p></div>
+    <details><summary>Show answer</summary>
+    <div class="ans"><p>(a) Revenue rises by 1,034 / 3,569 ≈ 29%; dividing by the 25% raise gives an elasticity of about 1.16. Shifts rise by 3.99 / 11.9 ≈ 33.5%, an elasticity of about 1.34. Both are large compared with earlier estimates, which were often close to zero.</p>
+    <p>(b) Revenue = shifts × revenue per shift. If shifts rise by more (33.5%) than revenue (29%), revenue per shift must fall: 1.29 / 1.335 − 1 ≈ −3%. The fixed-shift regression in the table gives about −6%.</p></div>
+  </details></div>
+
+  <div class="qcard"><div class="q"><div class="lvl">Question 2 · Identification</div>
+    <p>A colleague proposes a simpler study: compare Group A's revenue in September (raise) with its own revenue in the four weeks before. (a) Why might this estimate be biased, and in which direction if September is a busy month? (b) How do the crossover design, the period dummies and the messenger fixed effects in equation (1) solve this problem? (c) Why does the effort regression use only shifts that were assigned <i>before</i> the experiment was announced?</p></div>
+    <details><summary>Show answer</summary>
+    <div class="ans"><p>(a) A before/after comparison mixes the raise with anything else that changed over time: demand, weather, holidays. If September had more deliveries anyway, the estimate is biased upward. The time trend is an omitted variable that is correlated with treatment.</p>
+    <p>(b) In each period one group is treated and the other isn't, so Group B in September shows what Group A would have earned without the raise. The period dummies absorb shocks common to everyone in a period. The messenger fixed effects compare each person with their own average, so permanent differences (fitness, experience) drop out. Because assignment by odd/even staff number is plausibly unrelated to labor supply, treatment is uncorrelated with the error term in expectation.</p>
+    <p>(c) Treated messengers sign up for extra shifts. If those extra shifts are quieter, revenue per shift falls mechanically, even if effort doesn't change. That is a selection problem that would bias the effort effect away from zero. Shifts fixed before the announcement can't be selected in response to the raise.</p></div>
+  </details></div>
+
+  <div class="qcard"><div class="q"><div class="lvl">Question 3 · Omitted variable bias</div>
+    <p>The effort drop is −0.105 for loss-averse messengers and −0.027 for the others, a difference of β<sub>L</sub> = −0.078. Loss aversion was measured, not randomly assigned. (a) Can β<sub>L</sub> be read as the causal effect of loss aversion on how messengers respond to the raise? (b) Suppose less experienced messengers are more likely to be loss-averse and also tire more from extra shifts. Use the omitted variable bias formula to sign the bias. (c) Is it plausible that this bias explains the whole difference?</p></div>
+    <details><summary>Show answer</summary>
+    <div class="ans"><p>(a) No. The raise is randomized, but loss aversion is not. The interaction shows that the treatment effect <i>differs</i> by loss aversion, not that loss aversion <i>causes</i> the difference. Fixed effects and tenure control only for differences in levels, not for differences in how messengers respond to the raise.</p>
+    <p>(b) E(β̂<sub>L</sub>) = β<sub>L</sub> + β<sub>inexp</sub> · δ, where β<sub>inexp</sub> is how inexperience changes the treatment response (here negative: more fatigue) and δ is the difference in the share of inexperienced messengers between loss-averse and other messengers (here positive). The bias is (−)(+) &lt; 0, away from zero, so the role of loss aversion is overstated.</p>
+    <p>(c) To explain all of −0.078, even a 30-percentage-point difference in the share of inexperienced messengers would need β<sub>inexp</sub> ≈ −0.26, more than four times the average effort effect of about −0.06. So the bias probably makes the loss-aversion difference look bigger than it is, but is unlikely to account for all of it.</p></div>
+  </details></div>
+</section>
+
+<footer>
+  <p><b>About this replication.</b> All results are re-estimated from the authors' public data (<a href="https://www.openicpsr.org/openicpsr/project/116259/version/V1/view">openICPSR 116259</a>). We reproduce the paper's main tables and figure. Our numbers match the published ones except for some secondary coefficients in one column (Table 3, column 6), which don't affect the main result. Code: <a href="#">[GitHub repository]</a>.</p>
+  <p><b>Paper.</b> Fehr, E. &amp; Goette, L. (2007). Do workers work more if wages are high? Evidence from a randomized field experiment. <i>American Economic Review</i>, 97(1), 298–317. <a href="https://doi.org/10.1257/aer.97.1.298">doi:10.1257/aer.97.1.298</a></p>
+  <p><b>Use of AI.</b> We used Claude (Anthropic) as assistance in building this website. </p>
+</footer>
+</div>
+
+<script>
+const DATA = {"table3": {"revenue|participants": {"coef": {"high": {"b": 1033.560000025145, "se": 326.8540610685018, "p": 0.00294495753860301}, "block2": {"b": -210.97249981164964, "se": 497.25023475262986, "p": 0.6735808831889829}, "block3": {"b": -574.7124997604994, "se": 545.6750152344765, "p": 0.2984106192486493}}, "n": 124, "r2": 0.740417443236717, "clusters": 42}, "revenue|veloblitz": {"coef": {"high": {"b": 1094.496261828303, "se": 297.84368481195673, "p": 0.00048388979728452967}, "block2": {"b": -370.618621181415, "se": 334.08606069809605, "p": 0.2713664263392625}, "block3": {"b": -656.2330255345134, "se": 357.92951945080426, "p": 0.07132029367471023}}, "n": 190, "r2": 0.7863397800628388, "clusters": 66}, "revenue|all": {"coef": {"high": {"b": 1035.8007117073546, "se": 444.65938035901763, "p": 0.021298575766758147}, "block2": {"b": -264.75808883851323, "se": 239.8623701229463, "p": 0.27161849550746353}, "block3": {"b": -650.4791992968055, "se": 284.93021085802366, "p": 0.02397336839570802}, "exp_nt": {"b": -54.39821790956985, "se": 407.43585382958065, "p": 0.8939831499098965}}, "n": 386, "r2": 0.7529995666792424, "clusters": 138}, "shifts|participants": {"coef": {"high": {"b": 3.986363636363646, "se": 1.0253188944283884, "p": 0.00036255540298790355}, "block2": {"b": -1.2750000000000001, "se": 1.7166899449488855, "p": 0.46189262058568253}, "block3": {"b": -2.561363636363641, "se": 1.8621405359214644, "p": 0.1764472144637155}}, "n": 124, "r2": 0.6944297103571975, "clusters": 42}, "shifts|veloblitz": {"coef": {"high": {"b": 4.082538226641734, "se": 0.9416393900419507, "p": 5.1640615803857214e-05}, "block2": {"b": -1.570396304291889, "se": 1.2078632201716795, "p": 0.1981429913097036}, "block3": {"b": -2.631268106620718, "se": 1.2592834059580453, "p": 0.04058128783862415}}, "n": 190, "r2": 0.7397324194092693, "clusters": 66}, "shifts|all": {"coef": {"high": {"b": 3.435166316461113, "se": 1.5944678721379772, "p": 0.03295565032302607}, "block2": {"b": -0.716599587810139, "se": 0.9946799326683252, "p": 0.47248627433142265}, "block3": {"b": -2.2156038020194364, "se": 1.085584126588588, "p": 0.04317784020638743}, "exp_nt": {"b": -0.6285639741324303, "se": 1.5261145390315942, "p": 0.6810768755634043}}, "n": 386, "r2": 0.6951777249643408, "clusters": 138}}, "table5": {"gender|datum|0": {"coef": {"high": {"b": -0.06416223510797915, "se": 0.029874488250124596, "p": 0.035853640842009614}, "lnten": {"b": 0.1045583769110067, "se": 0.016242059623519968, "p": 2.4042939409640177e-08}, "female": {"b": -0.05452429938889444, "se": 0.05193581945406675, "p": 0.2980730467823929}}, "n": 1137, "r2": 0.1492751728507814, "clusters": 60}, "gender|fahrer|0": {"coef": {"high": {"b": -0.06416223510797915, "se": 0.027059054437060415, "p": 0.023048920405271654}, "lnten": {"b": 0.1045583769110067, "se": 0.034205163476864656, "p": 0.00413911609389894}, "female": {"b": -0.05452429938889444, "se": 0.0863116280417575, "p": 0.5314574480056196}}, "n": 1137, "r2": 0.1492751728507814, "clusters": 38}, "messengerfe|datum|0": {"coef": {"high": {"b": -0.06009999324573586, "se": 0.029643398427061204, "p": 0.047143058089878856}, "lnten": {"b": 0.015013278179375766, "se": 0.06158783995351505, "p": 0.8082544804622619}}, "n": 1137, "r2": 0.2581054333367935, "clusters": 60}, "messengerfe|fahrer|0": {"coef": {"high": {"b": -0.06009999324573586, "se": 0.030143048948958303, "p": 0.05358112081235456}, "lnten": {"b": 0.015013278179375766, "se": 0.025011412619328186, "p": 0.5519939644588008}}, "n": 1137, "r2": 0.2581054333367935, "clusters": 38}, "gender|datum|1": {"coef": {"high": {"b": -0.0696945622531657, "se": 0.029926005294387208, "p": 0.023309457250015212}, "lnten": {"b": 0.10151815337662547, "se": 0.01624862115032664, "p": 4.9985283960244024e-08}, "female": {"b": -0.07458904816825881, "se": 0.05106368939547783, "p": 0.14940125744434485}}, "n": 1128, "r2": 0.1513543146147237, "clusters": 60}, "gender|fahrer|1": {"coef": {"high": {"b": -0.0696945622531657, "se": 0.026762278660760662, "p": 0.013423493359553857}, "lnten": {"b": 0.10151815337662547, "se": 0.03425031642339439, "p": 0.005433474440069971}, "female": {"b": -0.07458904816825881, "se": 0.08119935553641511, "p": 0.3645966470081185}}, "n": 1128, "r2": 0.1513543146147237, "clusters": 36}, "messengerfe|datum|1": {"coef": {"high": {"b": -0.05992943330089223, "se": 0.029674565298875175, "p": 0.04797919490641476}, "lnten": {"b": 0.01558788115854548, "se": 0.06150311178489279, "p": 0.8008026256251718}}, "n": 1128, "r2": 0.2544200250195363, "clusters": 60}, "messengerfe|fahrer|1": {"coef": {"high": {"b": -0.05992943330089223, "se": 0.030148684352768726, "p": 0.05470176214004271}, "lnten": {"b": 0.01558788115854548, "se": 0.025135071842642458, "p": 0.5391666398868079}}, "n": 1128, "r2": 0.2544200250195363, "clusters": 36}}, "table6": {"datum": {"coef": {"high_la": {"b": -0.10483046160878103, "se": 0.045971554034512196, "p": 0.0262169723864846}, "high_not": {"b": -0.027339967815164113, "se": 0.032905219975691194, "p": 0.4093967583327596}, "lnten": {"b": 0.0015194028217254097, "se": 0.06062130398179118, "p": 0.9800886212058568}}, "n": 1137, "r2": 0.25993869506288825, "clusters": 60}, "fahrer": {"coef": {"high_la": {"b": -0.10483046160878103, "se": 0.04757897931175825, "p": 0.03387843357946771}, "high_not": {"b": -0.027339967815164113, "se": 0.031334040040746254, "p": 0.3885452754151603}, "lnten": {"b": 0.0015194028217254097, "se": 0.024302175869487106, "p": 0.9504842605303023}}, "n": 1137, "r2": 0.25993869506288825, "clusters": 38}}, "n_loss_averse": 15, "n_not_loss_averse": 23, "group_means": [{"group": "B", "block": 1, "revenue": 3258.9947366212546, "revenue_se": 532.1200940645278, "shifts": 10.947368421052632, "shifts_se": 1.7395867026302512, "n": 19, "lnum": 5.670557498931885, "lnum_se": 0.037961360067129135, "rps": 318.2143859863281, "rps_se": 12.164389610290527}, {"group": "B", "block": 2, "revenue": 3005.7449999809264, "revenue_se": 459.3325484712337, "shifts": 9.85, "shifts_se": 1.5118392423590683, "n": 20, "lnum": 5.6869306564331055, "lnum_se": 0.029771236702799797, "rps": 311.5237731933594, "rps_se": 8.005979537963867}, {"group": "B", "block": 3, "revenue": 3675.5650000572205, "revenue_se": 471.6295565996252, "shifts": 12.55, "shifts_se": 1.6756381345310616, "n": 20, "lnum": 5.656189918518066, "lnum_se": 0.032423608005046844, "rps": 314.18670654296875, "rps_se": 9.166715621948242}, {"group": "A", "block": 1, "revenue": 3500.6666663941883, "revenue_se": 589.8983738800341, "shifts": 12.142857142857142, "shifts_se": 1.758361946441596, "n": 21, "lnum": 5.651111602783203, "lnum_se": 0.029508711770176888, "rps": 307.3067932128906, "rps_se": 8.534807205200195}, {"group": "A", "block": 2, "revenue": 4131.33181810379, "revenue_se": 569.0782309328579, "shifts": 14.0, "shifts_se": 1.545836469232884, "n": 22, "lnum": 5.636527061462402, "lnum_se": 0.023333966732025146, "rps": 297.4039001464844, "rps_se": 5.994287014007568}, {"group": "A", "block": 3, "revenue": 2734.0318181297994, "revenue_se": 548.261820107071, "shifts": 8.727272727272727, "shifts_se": 1.6225972154945953, "n": 22, "lnum": 5.774937152862549, "lnum_se": 0.029931990429759026, "rps": 350.74566650390625, "rps_se": 11.539701461791992}], "messengers": [{"id": 1, "group": "A", "la": "not loss-averse", "shifts_c": 3.0, "shifts_t": 5.0, "rev_c": 782.0, "rev_t": 1210.0}, {"id": 2, "group": "A", "la": "loss-averse", "shifts_c": 6.0, "shifts_t": 6.0, "rev_c": 1936.5, "rev_t": 2148.0}, {"id": 3, "group": "B", "la": "loss-averse", "shifts_c": 4.0, "shifts_t": 5.0, "rev_c": 1889.0, "rev_t": 1883.0}, {"id": 4, "group": "A", "la": "not classified", "shifts_c": 0.0, "shifts_t": 4.0, "rev_c": 0.0, "rev_t": 930.3999996185303}, {"id": 5, "group": "A", "la": "not loss-averse", "shifts_c": 12.0, "shifts_t": 11.0, "rev_c": 4301.39999961853, "rev_t": 3874.5}, {"id": 6, "group": "B", "la": "not loss-averse", "shifts_c": 0.0, "shifts_t": 5.0, "rev_c": 0.0, "rev_t": 1616.0}, {"id": 7, "group": "B", "la": "loss-averse", "shifts_c": 0.0, "shifts_t": 6.0, "rev_c": 0.0, "rev_t": 2322.0}, {"id": 8, "group": "B", "la": "not loss-averse", "shifts_c": 15.0, "shifts_t": 22.0, "rev_c": 4793.200000762939, "rev_t": 6850.799999237061}, {"id": 9, "group": "B", "la": "loss-averse", "shifts_c": 8.0, "shifts_t": 8.0, "rev_c": 2666.8999996185303, "rev_t": 2467.5}, {"id": 10, "group": "A", "la": "loss-averse", "shifts_c": 2.0, "shifts_t": 9.0, "rev_c": 543.0, "rev_t": 2641.5}, {"id": 11, "group": "B", "la": "not loss-averse", "shifts_c": 8.0, "shifts_t": 11.0, "rev_c": 2782.0, "rev_t": 3879.0}, {"id": 12, "group": "B", "la": "not loss-averse", "shifts_c": 18.0, "shifts_t": 5.0, "rev_c": 6080.300001144409, "rev_t": 1627.0}, {"id": 13, "group": "B", "la": "loss-averse", "shifts_c": 5.0, "shifts_t": 3.0, "rev_c": 1735.0, "rev_t": 678.0}, {"id": 14, "group": "A", "la": "loss-averse", "shifts_c": 19.0, "shifts_t": 25.0, "rev_c": 6660.89999961853, "rev_t": 7097.800001144409}, {"id": 15, "group": "B", "la": "not loss-averse", "shifts_c": 17.0, "shifts_t": 18.0, "rev_c": 4894.099998474121, "rev_t": 5212.0}, {"id": 16, "group": "B", "la": "not loss-averse", "shifts_c": 15.0, "shifts_t": 15.0, "rev_c": 4412.89999961853, "rev_t": 5008.0}, {"id": 17, "group": "A", "la": "not loss-averse", "shifts_c": 6.0, "shifts_t": 7.0, "rev_c": 1604.0, "rev_t": 1639.5}, {"id": 18, "group": "A", "la": "not loss-averse", "shifts_c": 2.0, "shifts_t": 12.0, "rev_c": 656.5, "rev_t": 3696.3999996185303}, {"id": 19, "group": "B", "la": "not loss-averse", "shifts_c": 15.0, "shifts_t": 17.0, "rev_c": 4302.89999961853, "rev_t": 4157.0}, {"id": 20, "group": "B", "la": "not classified", "shifts_c": 5.0, "shifts_t": 4.0, "rev_c": 1409.0, "rev_t": 1146.0}, {"id": 21, "group": "A", "la": "not loss-averse", "shifts_c": 0.0, "shifts_t": 9.0, "rev_c": 0.0, "rev_t": 2344.099998474121}, {"id": 22, "group": "A", "la": "not loss-averse", "shifts_c": 12.0, "shifts_t": 15.0, "rev_c": 3842.5, "rev_t": 4504.5}, {"id": 23, "group": "A", "la": "not loss-averse", "shifts_c": 22.0, "shifts_t": 30.0, "rev_c": 8400.0, "rev_t": 12487.800002098083}, {"id": 24, "group": "A", "la": "loss-averse", "shifts_c": 4.0, "shifts_t": 6.0, "rev_c": 1012.8999996185303, "rev_t": 1168.5}, {"id": 25, "group": "B", "la": "not loss-averse", "shifts_c": 11.0, "shifts_t": 10.0, "rev_c": 3835.1000003814697, "rev_t": 3315.5}, {"id": 26, "group": "A", "la": "not loss-averse", "shifts_c": 11.0, "shifts_t": 14.0, "rev_c": 3492.0, "rev_t": 4439.299999237061}, {"id": 27, "group": "A", "la": "loss-averse", "shifts_c": 9.0, "shifts_t": 17.0, "rev_c": 2407.5, "rev_t": 4105.799999237061}, {"id": 28, "group": "A", "la": "not loss-averse", "shifts_c": 15.0, "shifts_t": 14.0, "rev_c": 5481.0, "rev_t": 4510.5}, {"id": 29, "group": "B", "la": "loss-averse", "shifts_c": 8.0, "shifts_t": 8.0, "rev_c": 2610.0, "rev_t": 1950.5}, {"id": 30, "group": "A", "la": "not classified", "shifts_c": 0.0, "shifts_t": 8.0, "rev_c": 0.0, "rev_t": 2573.0}, {"id": 31, "group": "A", "la": "not loss-averse", "shifts_c": 3.0, "shifts_t": 17.0, "rev_c": 524.0, "rev_t": 4304.0}, {"id": 32, "group": "B", "la": "loss-averse", "shifts_c": 26.0, "shifts_t": 28.0, "rev_c": 7965.5, "rev_t": 8221.0}, {"id": 33, "group": "A", "la": "loss-averse", "shifts_c": 25.0, "shifts_t": 27.0, "rev_c": 7236.0, "rev_t": 8811.79999923706}, {"id": 34, "group": "B", "la": "loss-averse", "shifts_c": 13.0, "shifts_t": 26.0, "rev_c": 3598.5, "rev_t": 7353.800001144409}, {"id": 35, "group": "A", "la": "not loss-averse", "shifts_c": 9.0, "shifts_t": 21.0, "rev_c": 2455.0, "rev_t": 5717.5}, {"id": 36, "group": "B", "la": "not loss-averse", "shifts_c": 8.0, "shifts_t": 18.0, "rev_c": 2195.0, "rev_t": 4398.200000762939}, {"id": 37, "group": "A", "la": "not loss-averse", "shifts_c": 0.0, "shifts_t": 18.0, "rev_c": 0.0, "rev_t": 4688.89999961853}, {"id": 38, "group": "A", "la": "not loss-averse", "shifts_c": 16.0, "shifts_t": 15.0, "rev_c": 5081.0, "rev_t": 4075.0}, {"id": 39, "group": "B", "la": "loss-averse", "shifts_c": 14.0, "shifts_t": 19.0, "rev_c": 3171.5, "rev_t": 4750.0}, {"id": 40, "group": "A", "la": "loss-averse", "shifts_c": 16.0, "shifts_t": 18.0, "rev_c": 3732.5, "rev_t": 3920.5}, {"id": 41, "group": "B", "la": "not classified", "shifts_c": 6.0, "shifts_t": 12.0, "rev_c": 1660.0, "rev_t": 3841.0}, {"id": 42, "group": "B", "la": "not classified", "shifts_c": 1.0, "shifts_t": 11.0, "rev_c": 114.0, "rev_t": 2835.0}], "ri": {"observed": 1033.5600000251422, "draws": [117.9, 245.1, 316.3, -141.7, -362.9, -84.7, 311.0, 11.0, 317.6, 198.2, 49.1, 80.5, 191.1, 246.6, -112.6, 6.5, 225.0, -334.5, 550.5, 317.9, -820.5, -329.7, -129.7, -385.0, 542.4, -20.4, -384.5, 113.8, -19.9, -605.3, -206.6, 651.7, 168.0, 116.8, 132.9, 395.0, 143.4, 477.8, -411.5, 290.5, -59.3, -75.6, -246.7, 104.1, 61.8, 38.4, 143.4, -533.2, -173.1, 70.8, 126.9, 67.7, -128.2, -392.0, 456.0, -610.8, -86.9, -347.1, 486.0, 37.4, -159.3, -21.0, 335.1, 294.6, -554.3, -357.6, 75.9, -209.8, -354.5, -154.3, -393.7, 874.9, 123.9, 119.3, 288.8, 14.1, -110.4, 395.0, 326.4, 524.7, 588.7, -228.5, 67.3, 339.1, -327.6, -252.8, 291.3, 526.7, 139.7, -185.8, 225.0, 406.2, -112.5, 647.1, -147.9, -177.0, -128.6, 301.6, 252.6, -617.8, 168.1, 62.8, 278.9, -622.4, -550.2, 254.7, 182.7, -28.4, -174.9, -235.8, 0.1, 180.2, -307.2, 426.0, -294.1, 334.1, 285.6, -377.2, -407.2, 302.3, -538.9, -45.6, -365.6, 49.0, 433.2, 305.6, 162.3, -493.7, 99.8, -111.3, -479.6, 107.3, 27.4, -237.6, 69.5, -75.0, 89.5, 194.8, 3.0, 87.2, 425.4, -100.7, 511.7, 373.0, -241.7, 152.4, -255.7, -433.0, 36.2, -234.9, 413.0, 271.8, -0.5, 90.1, 201.4, 430.2, 259.2, 450.7, -239.2, -40.3, 57.8, -211.7, -312.3, 206.5, -289.9, -95.7, -225.9, -174.8, -310.2, 347.4, 84.8, -124.4, 112.6, 557.1, -595.7, 602.4, 40.1, 29.3, 378.3, -398.9, -111.2, -546.8, -136.3, -66.6, 22.3, 506.6, 40.8, 207.0, -558.9, -3.0, -147.6, -305.5, -386.0, 179.1, 2.8, -409.3, 270.2, -344.3, 31.9, -379.3, 93.3, 191.1, -4.3, 214.7, -416.0, -296.2, 119.6, 112.2, 434.2, -555.6, 470.8, -29.7, -106.8, -252.1, -116.0, -235.8, 27.6, 530.1, 521.9, -197.1, 166.9, -177.0, 385.6, -308.4, -140.0, 295.7, -9.8, 259.4, -315.2, -450.1, -279.7, -42.1, 37.5, 240.6, -181.4, -160.3, -38.9, 199.6, 226.9, -235.5, -148.6, 47.0, -221.0, 538.8, 83.3, 356.5, -440.0, 229.7, 64.5, 198.6, -366.8, 329.4, -647.1, 53.3, -425.5, -261.6, 350.6, -282.0, -159.4, 50.7, 470.3, 271.9, 158.2, 43.7, 500.0, -710.3, -63.6, -311.5, 223.7, 240.5, -213.3, -288.9, -351.6, 207.2, 32.2, 228.7, 129.0, 184.2, 172.7, -2.6, -352.1, 327.4, -164.3, 160.2, -182.1, 523.8, -1.6, 202.0, 60.3, 155.3, 19.0, 167.0, 361.9, 549.2, 185.1, -448.9, 242.3, -394.2, -444.0, -7.5, -449.0, -76.1, 101.4, 353.9, -53.4, 367.3, -14.6, -189.0, -145.6, -452.1, 313.3, 514.3, -410.8, 19.8, 574.0, 495.2, -274.3, -36.8, -175.2, -385.7, -142.1, -519.1, 543.5, 607.3, 139.0, -109.6, 657.3, 51.8, -26.0, -362.5, -252.3, -272.5, 47.0, -230.1, -256.6, -34.7, -184.6, -208.8, -36.7, -345.1, 114.2, -521.2, 264.9, 103.0, -41.3, -112.6, -761.3, -312.6, -291.9, 224.9, 69.8, -147.9, -556.0, -216.9, 351.8, 250.8, 92.4, -195.5, 128.2, 73.6, -49.6, -34.8, 322.1, 290.0, -333.3, -60.0, -475.3, -74.5, -704.3, 386.1, -15.6, 220.8, 200.8, -161.1, 450.2, -197.8, -490.3, 385.0, 230.0, 792.0, 224.2, 389.1, -95.9, 167.6, -491.0, -301.4, -175.1, -456.8, -150.2, -505.4, -698.2, -249.0, -236.7, -79.8, -209.9, 192.0, -11.6, -270.2, -110.4, 160.8, -53.9, 190.9, -263.9, 85.3, 611.5, 34.4, 216.2, -34.7, -111.8, -273.1, 11.6, 246.9, 214.4, 86.9, -23.5, -238.5, 258.4, -154.2, 159.3, 273.3, -334.2, 502.7, -27.6, -160.7, 531.6, -85.5, 198.4, 188.1, -12.5, 279.9, -564.9, -461.7, -79.8, 37.6, 274.4, 447.4, -538.8, -450.2, -603.6, 348.7, 145.2, 221.2, -436.7, -196.3, -200.9, 125.4, -449.5, -73.0, -123.6, 98.3, 690.4, -526.5, -501.1, -367.3, 114.8, 495.9, -38.0, -62.1, -197.8, -70.3, -182.4, 345.8, 467.6, 153.5, -202.5, 423.3, -119.2, 405.0, -315.9, 66.0, 145.4, 457.8, 109.5, 163.8, -13.5, 12.0, 149.5, -533.4, 500.5, 244.2, 209.9, -85.4, 52.9, -192.1, 405.2, 204.1, 555.9, -388.9, 301.6, 124.9, -425.4, 59.2, 91.5, -304.8, 443.7, -45.4, -21.6, -205.2, 63.1, 93.3, 406.9, -179.5, -197.7, 597.7, -291.5, 429.1, 203.1, 649.9, 107.8, -291.5, -250.1, -100.2, -29.1, -14.5, -328.8, -378.5, -53.3, -80.7, 548.0, 193.1, 121.1, 43.4, -321.0, -204.3, -225.2, -224.7, -870.1, 68.5, -27.5, 188.5, -282.5, 513.3, 394.4, -485.7, -188.5, -121.0, -264.8, -75.1, -434.9, -11.4, -104.6, -714.0, 93.5, -114.8, -4.4, 132.9, -29.7, 465.7, 233.4, -62.9, -37.8, 528.7, 173.1, -21.5, 220.6, 39.8, -203.1, -445.0, -28.6, -18.3, -111.0, -296.8, -94.2, -193.8, -460.7, 295.8, 241.2, -113.5, -356.0, 29.4, 97.0, -99.8, 135.4, 49.8, -167.2, -754.3, 26.3, 187.9, -247.8, 173.8, -633.2, 71.3, 242.2, 83.4, 349.7, 307.4, 93.3, -166.9, -495.0, 88.9, -433.8, -5.8, 24.5, -267.1, -352.4, -78.0, -86.0, -137.7, -419.1, 335.2, -56.1, 296.3, -89.3, 39.0, -378.9, -377.5, 173.8, 194.8, -189.5, 178.8, 134.1, 150.8, -401.6, -275.8, -188.6, -308.9, 125.5, -120.9, -8.2, -112.2, 127.8, 151.9, -108.1, 330.4, -175.5, -341.0, -63.3, -79.4, -12.2, -215.5, 222.8, 117.7, 297.3, 327.0, -306.9, -247.2, -55.4, -388.6, -150.2, -335.3, 46.6, -320.0, 340.1, -66.6, -248.1, -318.5, 82.4, -231.1, 532.9, -88.7, -337.8, 178.9, -52.6, 60.5, -417.8, 166.0, -166.9, 127.2, -352.1, -155.2, 3.6, 233.7, -339.4, 130.2, -258.0, -442.1, 149.6, -30.5, 339.5, 133.8, 363.5, 175.0, 131.6, 591.1, -318.0, 54.6, -77.7, -184.2, 251.9, 159.3, -27.3, 111.7, 606.9, -63.4, -318.0, 150.5, 304.7, 114.4, 20.3, 455.6, 47.7, -477.7, -125.0, -232.1, 25.0, -789.5, 613.6, -42.6, -98.4, -403.2, 331.4, 140.6, -172.8, -189.4, 24.6, -409.6, 137.7, -246.4, 545.2, 262.2, -700.6, -76.9, 3.9, 32.0, 38.2, 38.7, -576.4, -15.0, -19.2, 151.9, -319.2, 200.1, -495.4, -181.3, -185.3, 518.1, 307.8, -38.0, -202.7, 28.4, 416.8, 234.9, -325.8, 323.3, -555.5, 101.4, -246.8, 63.4, 175.9, -110.5, 372.5, -24.7, -182.7, -55.8, -133.8, 127.6, -98.9, -174.2, -217.0, -231.2, 80.8, -7.1, -7.3, 507.8, -160.6, 517.6, -161.9, 105.0, -129.8, 284.9, -381.4, -291.6, -319.1, 224.4, 369.1, -347.8, 74.5, 395.4, 270.3, 182.3, 43.4, 17.4, 191.7, 140.0, 742.0, -304.1, 224.2, 137.7, 553.5, 67.6, 295.6, -42.2, -407.1, -3.3, -374.5, 70.2, 102.2, 301.8, -146.9, -144.0, -150.3, -314.9, -73.6, -266.0, -209.3, -107.7, -98.1, 363.8, 224.9, 662.9, 248.7, 213.3, 243.4, -262.5, -341.3, -323.6, -19.8, -71.8, -113.5, -206.3, 269.6, -340.7, 45.8, -46.7, -372.0, -431.7, 565.9, -167.9, -21.1, 68.1, 239.5, 355.3, -244.4, 272.1, -358.9, -210.3, 111.9, -3.1, -25.1, 126.3, -230.5, 139.8, -179.9, 58.6, -145.7, 33.0, -492.8, -174.5, 245.3, 93.6, 229.9, -428.2, -392.6, -451.4, -91.0, 193.6, 290.8, 1.0, -409.6, 59.8, 277.7, -199.4, 240.1, -110.7, 162.9, 466.9, -417.9, 154.7, -11.2, 124.1, 284.6, -533.5, -151.2, -101.7, 43.8, -63.0, 32.9, -21.1, 164.5, -305.2, -261.6, 533.9, -159.7, -18.6, -302.4, 541.7, 374.2, 326.2, -475.0, 198.0, 426.0, 1.3, 30.8, -595.4, -217.2, 60.0, 191.9, 5.8, -109.7, 89.6, -283.7, -404.0, -244.8, -253.4, -550.2, -47.7, 288.3, -90.3, 567.5, 109.8, -493.3, 324.4, 30.7, -194.1, 306.8, -68.8, 22.4, 180.4, 76.3, 342.4, -336.2, -153.7, 107.6, -102.3, 43.7, 393.0, 284.9, 3.1, 75.9, 813.3, 116.9, 249.4, -118.0, -326.1, -331.2, -212.3, -169.4, 42.2, -110.3, -153.9, -145.7, -193.6, -43.7, 448.1, 145.5, -168.4, -354.2, 37.8, 220.3, -196.1, 353.3, 182.8, -62.5, -667.5, -231.2, -123.5, -60.4, -60.1, -233.4, 41.4, 348.9, 216.0, -185.8, -304.0, 240.6, -300.8, 23.5, -242.9, 195.9, -295.4, -140.0, 548.1, -85.5, 327.3, 141.6, -48.7, 69.9, -199.6, -138.5, 7.6, -396.8, 100.0, -96.4, 146.6, 739.9, -554.7, -118.4, -260.3, 505.9, -347.3, 260.9, -283.0, 267.6, -58.9, 213.9, -268.6, -401.5, 493.6, -213.6, 437.6, -492.3, -250.0, 144.5, -143.3, -317.4, 168.3, -11.4, -148.5, 134.8, 139.0, -84.7, -611.6, 305.6, 253.7, 68.7, -219.7, 19.4, 612.6, -42.2, -694.7, 92.6, 301.0, -504.1, -107.3, 83.1, -118.8, 191.8, 282.9, -518.4, -305.7, -83.3, 611.4, 787.9, -2.2, 488.7, 245.5, 112.0, 91.2, -272.9, -430.2, 709.3, 33.8, 99.7, 132.4, 65.5, -49.8, 232.8, -142.7, -396.2, -67.9, -486.8, 216.7, 129.4, 365.8, -81.8, 84.6, -137.0, 174.0, 339.9, 358.3, 218.4, -65.1, -71.9, 247.3, 104.8, 566.9, 420.7, -13.3, -286.1, 138.9, -148.6, 305.9, -259.0, 307.1, -352.3, -83.2, 81.7, 172.1, -228.6, -88.2, -160.9, -61.3, 593.5, -563.5, 275.7, -15.4, 276.3, -177.6, -371.2, -43.2, -54.0, 182.5, 477.0, -80.2, 125.4, -438.4, -251.8, -645.7, -297.6, 393.0, -146.0, 71.4, 29.0, 116.6, 321.7, -310.0, 308.6, 9.5, -107.1, -46.8, 318.3, 614.8, 315.8, 24.6, 198.2, -66.2, -229.8, 115.4, -230.0, -513.6, 477.4, 178.3, 557.6, 101.3, -255.1, 26.1, 573.2, 12.4, 58.0, 51.6, -417.8, 509.1, 184.4, -117.6, 473.1, -272.3, 137.0, 373.5, -442.8, 235.8, 87.5, 160.8, -480.3, -105.1, -139.9, -179.8, -692.5, -72.7, 435.9, 235.4, 524.6, -733.5, 181.2, -143.6, -111.8, -213.8, 292.3, -39.7, -287.7, -350.0, 42.9, 257.9, 350.0, 60.9, -485.5, 657.5, -544.3, 82.4, -248.4, 73.9, 50.2, -452.9, 605.8, -497.4, 111.5, -169.9, -73.1, 68.0, 253.2, -376.5, -73.0, -89.3, 168.7, -365.7, 224.3, 13.8, -61.5, 88.5, -223.0, 339.8, -14.6, -360.0, -174.1, 193.7, 15.6, 40.8, 83.8, -487.9, -117.8, 1065.6, -199.7, 272.4, -44.0, 256.7, -123.6, -288.6, -346.3, 211.1, 473.9, 330.6, 589.8, -492.5, -33.9, 28.6, 191.7, -423.7, -76.8, 580.7, 244.3, 33.5, 177.6, -315.3, 88.2, -40.1, -335.6, -324.8, 243.0, 190.0, -277.7, 128.3, 60.7, 77.8, -28.9, -94.3, 365.7, -305.0, 18.4, 387.7, -36.5, -304.3, 161.9, 156.3, -455.2, -60.7, 289.5, 98.8, 610.7, 51.8, 189.5, -69.3, 534.1, 83.4, -143.1, 380.1, -243.6, -312.6, 300.7, 0.9, 258.1, -85.9, -570.0, -291.9, -56.7, -102.2, 406.3, 275.2, 181.1, 543.3, 208.0, 227.3, -390.7, -421.9, -305.6, -623.5, -170.6, 715.3, -111.3, -326.4, -131.2, 466.0, -291.3, -73.6, 107.3, -572.5, 304.1, 375.5, 155.3, -349.3, -411.9, 399.8, 149.6, 223.8, 278.2, 446.6, -471.1, -169.3, 85.4, -145.8, -72.4, 208.7, -1.4, 374.3, 419.5, 449.7, 58.9, -466.0, -42.4, -45.6, -135.7, 344.5, 166.0, 224.2, -250.7, 59.9, -277.9, 296.0, -143.8, -60.4, 43.6, -209.0, 381.2, 17.9, -366.8, -160.1, -1.1, -155.8, 186.6, -327.5, 7.5, 560.4, 313.9, -431.9, -312.6, 306.1, 343.3, 212.5, 80.8, -102.5, 151.4, 62.6, -137.8, -650.0, 235.1, 126.6, 440.8, 197.6, 25.1, 215.8, 90.9, -94.8, -596.1, -371.0, -252.9, 120.5, -103.5, -676.3, 143.3, -174.3, -348.2, -2.3, 240.4, -90.3, 75.1, -223.2, -296.7, -141.1, -7.1, 109.3, -138.0, 73.9, 281.2, 255.0, -86.6, 274.8, 354.0, 168.2, 385.4, 541.1, 570.9, -168.2, 712.4, -613.5, 577.4, 625.0, -446.0, 43.6, 852.8, -220.6, -278.1, -288.9, -513.0, -559.3, 459.8, -280.8, -389.1, -446.6, -318.1, -240.3, 362.2, 174.7, -184.6, 316.0, 173.2, 338.3, -719.8, 5.9, 140.7, -14.1, 13.0, -35.9, -292.2, -331.9, 157.8, 276.0, 23.5, -380.3, 623.6, 484.2, 263.8, 264.1, 572.3, 61.8, 15.0, 340.0, -144.0, 299.6, -342.0, -296.8, -64.3, 23.2, -423.2, 485.1, 454.4, 70.0, 502.7, 32.1, -553.3, 674.5, 330.2, 49.2, 212.5, -493.3, 36.1, -90.4, -59.8, 93.5, 467.6, 28.3, 6.2, 284.2, 577.8, -171.9, -154.3, -115.4, 154.0, 149.6, 297.2, -84.1, 377.7, 294.0, -73.6, -274.0, 262.9, -252.5, -307.8, -125.3, 67.8, -223.1, 328.0, 7.8, -706.4, 148.7, 23.4, 646.7, -687.8, 129.6, 142.6, 130.1, 128.2, -46.6, -341.7, -10.1, -353.5, 118.9, 212.7, 85.7, 69.6, -136.7, 238.6, 31.0, -260.7, -267.0, 286.1, -390.1, -163.6, -180.8, -472.7, -670.9, 208.0, 234.2, 94.6, 270.3, 89.7, 76.3, -141.6, 667.2, -35.7, 6.5, -26.5, 206.6, 357.3, 190.2, 287.4, 34.6, 51.3, 29.6, 283.2, -230.0, -88.9, 282.0, 27.2, -104.6, -387.9, -11.5, -52.0, -514.3, -84.5, -368.7, 243.5, 302.7, -161.7, -108.3, -604.0, 218.6, 140.1, 249.5, -321.6, -508.8, -63.2, -164.4, 348.3, -338.2, -250.6, -137.4, 17.4, -11.6, 224.3, -331.1, 8.0, -132.7, 105.5, 181.2, -153.4, 97.9, -406.3, -323.6, 384.4, 304.7, -105.5, 43.0, 206.0, 464.4, 212.1, 156.6, -88.9, -181.3, 145.9, -212.3, 397.8, 107.3, -219.7, -249.2, 301.3, -391.5, 535.8, 124.6, -63.7, 329.1, -317.6, -62.0, 402.8, -543.4, 22.9, 258.7, 140.6, -234.1, -151.4, -46.2, 308.4, 178.0, -481.5, 210.8, -433.0, 444.2, 109.3, -817.7, -298.5, 55.3, 444.4, 81.5, 413.1, 546.4, 424.1, 467.4, -224.5, 100.0, -195.0, 311.7, 553.2, -19.5, -329.3, 466.7, -368.7, 53.2, 392.2, -388.1, -127.9, -308.6, -119.3, -216.1, 228.1, -603.6, 79.9, 344.5, 451.5, 2.4, -20.1, 108.6, -586.4, -334.6, -26.9, -630.4, 310.5, 133.2, -560.5, -200.3, 273.5, -103.5, 300.8, -1076.5, 264.5, -194.2, 492.1, -85.2, 100.5, 249.2, -149.5, 384.5, -372.5, -163.8, 96.1, 77.4, 8.1, 293.5, -27.6, 271.1, -603.4, -342.5, -136.5, 60.0, -76.7, 99.6, 436.1, 267.1, 32.5, -71.9, -208.3, -643.6, 248.8, 21.0, 356.3, 319.6, 288.0, 166.8, 300.1, -51.2, 122.9, 5.7, 362.7, 182.3, -222.5, 136.1, -47.5, 110.1, 72.6, -145.6, -250.4, 74.8, -197.6, -502.9, -26.9, 86.7, -247.9, -7.2, -118.5, -66.4, -120.4, 153.0, 14.4, 64.7, -721.2, -411.4, 61.5, 459.9, -187.0, 170.8, 331.3, 315.4, 264.8, 78.4, 551.5, 512.4, -539.4, -3.1, -27.8, 172.5, 145.8, 259.3, 319.3, -125.8, -616.0, 578.9, 318.4, 67.0, 88.1, -736.9, 20.1, 231.2, 466.0, -327.2, -32.1, 47.0, 1.8, -411.1, 370.1, -214.5, 184.8, -417.6, -146.5, -256.2, -319.8, 545.6, 415.7, 601.0, -63.0, 24.6, -280.3, -249.9, -130.5, -126.9, -62.4, 222.5, 84.1, 781.4, 247.7, 490.4, -117.9, 269.0, 60.0, 68.2, -83.6, -67.5, 59.5, 46.4, -227.2, 417.4, -390.3, -328.6, 9.8, -427.6, 352.5, 439.1, 308.2, -689.8, 3.2, 387.3, -77.6, 507.8, -63.6, -260.9, 147.8, -14.8, 284.5, 324.4, 69.3, 231.4, -132.7, 275.7, -166.3, -71.9, 25.1, -111.1, 236.8, 61.4, 94.1, 48.1, 221.2, 292.0, -610.5, 298.3, -90.0, 375.4, 486.1, -76.3, -341.3, -763.4, -110.2, -150.2, 218.4, -76.0, -16.5, -315.1, 33.9, 79.1, -30.9, -10.7, 455.3, -193.5, -430.7, -65.9, -432.0, 45.4, -259.6, -207.1, 359.5, -487.8, -128.7, -179.7, 19.6, 270.4, -530.1, 515.0, -160.8, 35.8, 111.1, 399.8, 292.4, 569.1, 551.7, 178.4, -205.0, -16.3, 85.0, 31.9, 101.2, 117.1, 131.5, 12.0, -75.1, 525.9, 332.9, -323.9, 305.2, -242.8, -159.4, 209.1, -11.2, -449.7, 529.2, 78.9, 116.9, 48.6, 168.0, 333.1, 215.0, 43.7, 183.2, -458.2, -97.8, -86.1, -18.7, -67.7, -489.1, 350.0, -165.4, -343.0, -263.1, 103.4, -315.5, -541.1, 99.5, -406.6, 311.6, -69.5, -41.5, -392.5, -466.0, 17.9, 149.1, -20.6, -262.9, 7.0, -307.8, 107.1, 12.2, 264.6, -487.5, 481.8, 151.4, -429.3, -0.4, -68.0, 337.1, -54.3, 122.2, -553.0, 609.7, 227.2, 361.1, -229.8, 528.7, -489.3, 175.2, 284.3, -108.0, -54.7, -89.4, -152.8, -163.0, 450.8, -683.0, 368.8, -382.9, -307.0, -229.3, -144.3, -20.8, 315.4, 534.0, -22.6, 404.6, 208.0, -161.1, -437.9, -190.7, -195.5, -89.3, 112.3, -275.6, 363.3, 165.0, -7.8, 145.1, -167.0, -396.5, 206.6, -589.3, 208.6, 81.0, -21.9, -419.1, 607.3, 142.8, 516.4, -178.7, -640.0, -584.4, -384.6, -445.5, 37.9, 284.0, -21.0, 612.3, 462.1, 549.6, -147.8, 183.3, 393.0, -298.0, -657.2, -290.0, -277.7, -45.8, -469.2, -519.0, -198.5, 28.3, 58.3, -332.6, 177.9, -550.1, 560.5, -18.7, -647.6, -185.5, -402.5, 44.4, 48.3, 53.7, -326.0, -113.2, -131.9, 36.9, -252.6, 70.1, 90.6, -727.7, 517.0, -149.9, 47.9, -611.5, 85.1, 387.0, -416.5, 149.1, 511.6, -85.5, -229.6, 26.5, -195.0], "p": 0.001, "sd": 301.43252830189147}, "base_rev_t1": 3568.5384090423586, "base_shifts_t1": 11.925};
+const C = {A: getComputedStyle(document.documentElement).getPropertyValue('--a').trim(),
+           B: getComputedStyle(document.documentElement).getPropertyValue('--b').trim()};
+const FONT = {family:'-apple-system,BlinkMacSystemFont,Segoe UI,Inter,Roboto,Helvetica,Arial,sans-serif', size:13, color:'#1d1f22'};
+const CFG = {displayModeBar:false, responsive:true};
+const fmt = (x,d=0)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct = b => 100*(Math.exp(b)-1);
+
+function seg(id, cb){
+  const el=document.getElementById(id);
+  el.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+    cb(b.dataset.k);
+  });
+  return ()=>el.querySelector('button.on').dataset.k;
+}
+
+/* ---------- chart 1: group means ---------- */
+const PER = ['Before','Sept (A treated)','Nov (B treated)'];
+const C1 = {
+  revenue:{lab:'Revenue per messenger, CHF over 4 weeks', se:'revenue_se', d:0},
+  shifts:{lab:'Shifts per messenger over 4 weeks', se:'shifts_se', d:1},
+  rps:{lab:'Revenue per shift, CHF (pre-assigned shifts)', se:'rps_se', d:0}
+};
+function drawC1(k){
+  const traces=['A','B'].map(g=>{
+    const rows=DATA.group_means.filter(m=>m.group===g).sort((a,b)=>a.block-b.block);
+    const treated = rows.map(r=>(g==='A'&&r.block===2)||(g==='B'&&r.block===3));
+    return {x:PER, y:rows.map(r=>r[k]), name:'Group '+g, type:'scatter', mode:'lines+markers',
+      line:{color:C[g],width:2.5},
+      marker:{size:treated.map(t=>t?15:11), color:treated.map(t=>t?C[g]:'#fff'), line:{color:C[g],width:2.5}},
+      error_y:{type:'data',array:rows.map(r=>r[C1[k].se]),color:C[g],thickness:1.2,width:5},
+      customdata:treated.map(t=>t?'higher pay':'normal pay'),
+      hovertemplate:'Group '+g+' · %{x}<br>%{y:,.'+C1[k].d+'f} (%{customdata})<extra></extra>',
+    };
+  });
+  Plotly.react('chart1',traces,{
+    margin:{l:70,r:20,t:20,b:50}, font:FONT, paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)',
+    yaxis:{title:{text:C1[k].lab,font:{size:12}},gridcolor:'#eee',zeroline:false,tickformat:',.0f'},
+    xaxis:{fixedrange:true}, legend:{orientation:'h',y:1.08,x:0}, hovermode:'closest'
+  },CFG);
+  const g=m=>DATA.group_means.find(r=>r.group===m[0]&&r.block===m[1])[k];
+  const t={
+    revenue:`In September, Group A (treated) earned CHF ${fmt(g(['A',2]))} vs. CHF ${fmt(g(['B',2]))} for Group B. In November the order flips: Group B (treated) earned CHF ${fmt(g(['B',3]))} vs. CHF ${fmt(g(['A',3]))}. Whichever group was paid more earned more.`,
+    shifts:`The same flip shows up in shifts: ${fmt(g(['A',2]),1)} vs. ${fmt(g(['B',2]),1)} in September, ${fmt(g(['B',3]),1)} vs. ${fmt(g(['A',3]),1)} in November. Most of the extra revenue comes from working more shifts.`,
+    rps:`Per shift, the pattern reverses: the treated group earns <i>less</i> in both periods (CHF ${fmt(g(['A',2]))} vs. ${fmt(g(['B',2]))} in September, ${fmt(g(['B',3]))} vs. ${fmt(g(['A',3]))} in November). Higher pay, lower effort per shift.`
+  };
+  document.getElementById('c1-take').innerHTML=t[k];
+}
+const c1k=seg('c1-seg',drawC1); drawC1('revenue');
+
+/* ---------- chart 4: loss aversion + OVB ---------- */
+(function(){
+  const r=DATA.table6.datum, tc=2.0;   // ~t(59) critical value, 60 day clusters
+  const rows=[['Not loss-averse ('+DATA.n_not_loss_averse+')',r.coef.high_not,C.B],['Loss-averse ('+DATA.n_loss_averse+')',r.coef.high_la,C.A]];
+  Plotly.newPlot('chart4',[{type:'bar',orientation:'h',y:rows.map(x=>x[0]),x:rows.map(x=>pct(x[1].b)),
+    marker:{color:rows.map(x=>x[2])},width:0.5,
+    error_x:{type:'data',symmetric:false,array:rows.map(x=>pct(x[1].b+tc*x[1].se)-pct(x[1].b)),arrayminus:rows.map(x=>pct(x[1].b)-pct(x[1].b-tc*x[1].se)),color:'#1d1f22',thickness:1.4,width:6},
+    hovertemplate:'%{y}: %{x:.1f}%<extra></extra>'}],
+    {margin:{l:150,r:20,t:10,b:60},font:FONT,paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',
+     xaxis:{title:{text:'Change in revenue per shift under the raise (%)',font:{size:12}},ticksuffix:'%',zeroline:true,zerolinecolor:'#888',gridcolor:'#eee',fixedrange:true},
+     yaxis:{fixedrange:true}},CFG);
+  const L=r.coef.high_la, N=r.coef.high_not;
+  const gap=L.b-N.b, avg=Math.abs(DATA.table5['messengerfe|datum|0'].coef.high.b), d=0.30, need=gap/d;
+  document.getElementById('ovb-take').innerHTML=`<b>How large would this bias need to be?</b> The gap between the two groups is ${gap.toFixed(3)} log points. Suppose inexperienced messengers are 30 percentage points more common among the loss-averse. To explain the whole gap, inexperience would have to lower effort under the raise by an extra ${Math.abs(need).toFixed(2)} log points (about ${Math.abs(pct(need)).toFixed(0)}%). That is ${(Math.abs(need)/avg).toFixed(1)}× the average effect of the raise on effort (${(-avg).toFixed(3)}). So inexperience may shrink the gap, but is unlikely to erase it.`;
+})();
+
+/* ---------- chart 3: randomization inference ---------- */
+const RI=DATA.ri, OBS=RI.observed;
+let shown=0, timer=null;
+function drawRI(){
+  const xs=RI.draws.slice(0,shown);
+  const extreme=xs.filter(x=>Math.abs(x)>=Math.abs(OBS)).length;
+  const last = shown? xs[shown-1] : null;
+  const traces=[{x:xs,type:'histogram',xbins:{start:-1400,end:1400,size:70},marker:{color:'#c5c7d3',line:{color:'#fff',width:1}},
+      hovertemplate:'%{y} shuffles<extra></extra>',name:'Shuffled'}];
+  if(last!==null) traces.push({x:[last],y:[0],type:'scatter',mode:'markers',marker:{size:12,color:C.B,symbol:'triangle-up'},
+      hovertemplate:'Latest shuffle: CHF %{x:,.0f}<extra></extra>',name:'Latest'});
+  Plotly.react('chart3',traces,{
+    margin:{l:56,r:20,t:30,b:64}, font:FONT, paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)', showlegend:false, bargap:0,
+    xaxis:{title:{text:'"Effect" of the raise on 4-week revenue (CHF)',font:{size:12}},range:[-1400,1400],zeroline:false,gridcolor:'#f0f0f0',tickformat:',.0f',fixedrange:true},
+    yaxis:{title:{text:'Number of shuffles',font:{size:12}},gridcolor:'#eee',rangemode:'tozero',fixedrange:true},
+    shapes:[{type:'line',x0:OBS,x1:OBS,yref:'paper',y0:0,y1:1,line:{color:C.A,width:3}}],
+    annotations:[{x:OBS,yref:'paper',y:1.04,text:`Real result: CHF ${fmt(OBS)}`,showarrow:false,font:{color:C.A,size:13},xanchor:'right'}]
+  },CFG);
+  document.getElementById('ri-count').textContent = shown? `${fmt(shown)} shuffles` : '';
+  const take=document.getElementById('ri-take');
+  if(!shown){take.innerHTML='Press <b>Shuffle once</b> to start.';return;}
+  take.innerHTML = `Latest shuffle: CHF ${fmt(last)}. So far, <b>${extreme} of ${fmt(shown)}</b> shuffled labellings produced an effect at least as large as the real one (in either direction).`+
+    (shown===RI.draws.length?` If the raise did nothing, a result as extreme as the real one would turn up only about ${extreme===0?'never':(extreme===1?'once':extreme+' times')} in ${fmt(shown)} tries (p ≈ ${(extreme/shown).toFixed(4)}). Luck is a very unlikely explanation.`:'');
+}
+function stepTo(n,animate){
+  clearInterval(timer); const target=Math.min(n,RI.draws.length);
+  if(!animate){shown=target;drawRI();return;}
+  const step=Math.max(1,Math.ceil((target-shown)/40));
+  timer=setInterval(()=>{shown=Math.min(target,shown+step);drawRI();if(shown>=target)clearInterval(timer);},30);
+}
+document.getElementById('ri-1').onclick=()=>stepTo(shown+1,false);
+document.getElementById('ri-100').onclick=()=>stepTo(shown+100,true);
+document.getElementById('ri-all').onclick=()=>stepTo(RI.draws.length,true);
+document.getElementById('ri-reset').onclick=()=>{clearInterval(timer);shown=0;drawRI();};
+drawRI();
+
+/* ---------- static results table ---------- */
+(function(){
+  const tq=c=>1.96+2.4/(c-1);                       // approx. t critical value, df = clusters - 1
+  const rng=(c,G,f)=>[f(c.b-tq(G)*c.se),f(c.b+tq(G)*c.se)];
+  const chf=x=>(x>=0?'+':'−')+'CHF '+fmt(Math.abs(x));
+  const sh=x=>(x>=0?'+':'−')+Math.abs(x).toFixed(1);
+  const pc=x=>{const v=pct(x);return (v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%';};
+  const sure=p=>p<0.05?'<span class="sig yes">clear effect</span>':p<0.1?'<span class="sig weak">probably an effect</span>':'<span class="sig no">could be zero</span>';
+  const T3=DATA.table3, T5=DATA.table5['messengerfe|datum|0'], T6=DATA.table6.datum;
+  const R=T3['revenue|participants'], S=T3['shifts|participants'];
+  const rows=[
+    {q:'How much more did they earn in four weeks?', ours:chf(R.coef.high.b), paper:'+CHF 1,034', r:rng(R.coef.high,R.clusters,chf), p:R.coef.high.p, key:true},
+    {q:'How many more shifts did they work in four weeks?', ours:sh(S.coef.high.b)+' shifts', paper:'+4.0 shifts', r:rng(S.coef.high,S.clusters,sh), p:S.coef.high.p, key:true},
+    {q:'How much did they earn <i>per shift</i>? <span class="se">(a measure of effort)</span>', ours:pc(T5.coef.high.b), paper:'−5.8%', r:rng(T5.coef.high,T5.clusters,pc), p:T5.coef.high.p, key:true},
+    {q:'&nbsp;&nbsp;… loss-averse messengers', ours:pc(T6.coef.high_la.b), paper:'−10.0%', r:rng(T6.coef.high_la,T6.clusters,pc), p:T6.coef.high_la.p},
+    {q:'&nbsp;&nbsp;… all other messengers', ours:pc(T6.coef.high_not.b), paper:'−2.7%', r:rng(T6.coef.high_not,T6.clusters,pc), p:T6.coef.high_not.p}
+  ];
+  document.getElementById('main-table').innerHTML=`<table class="reg"><thead><tr><th style="width:32%">With the raise…</th><th>We find</th><th>Original paper</th><th>Likely range</th><th>How sure?</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr class="${r.key?'key':''}"><td style="font-weight:${r.key?600:400}">${r.q}</td><td class="n" style="font-weight:600">${r.ours}</td><td class="n pub">${r.paper}</td><td class="n" style="font-weight:400">${r.r[0]} to ${r.r[1]}</td><td style="font-weight:400">${sure(r.p)}</td></tr>`).join('')+`</tbody></table>`;
+  const M=DATA.table5['messengerfe|fahrer|0'].coef.high, X=DATA.table5['messengerfe|datum|1'].coef.high, f=v=>v.toFixed(4);
+  document.getElementById('t-note').innerHTML=`<details class="tech"><summary>Technical notes</summary>
+  <p>Rows correspond to the paper&rsquo;s Table 3, columns 1 and 4 (participants only); Table 5, column 2; and Table 6, column 1. Our coefficients: ${fmt(R.coef.high.b,1)} (${fmt(R.coef.high.se,1)}); ${S.coef.high.b.toFixed(2)} (${S.coef.high.se.toFixed(3)}); ${f(T5.coef.high.b)} (${f(T5.coef.high.se)}); ${T6.coef.high_la.b.toFixed(3)} (${T6.coef.high_la.se.toFixed(3)}); ${T6.coef.high_not.b.toFixed(3)} (${T6.coef.high_not.se.toFixed(3)}). Percentages convert log points as 100·(e<sup>b</sup>−1). All regressions include messenger fixed effects and period (Table 3) or day (Tables 5–6) effects. Standard errors are clustered by messenger for Table 3 and by day for Tables 5–6; day clustering reproduces the published values, although the paper&rsquo;s table notes say messenger.</p>
+  <p><b>Our robustness checks</b> (effort, Table 5 column 2): clustering by messenger gives a standard error of ${M.se.toFixed(3)} (p = ${M.p.toFixed(3)}); dropping the two messengers without a group label gives ${f(X.b)} (${X.se.toFixed(3)}).</p></details>`;
+})();
+
+/* ---------- courier bike: scroll progress ---------- */
+(function(){
+  const bike=document.querySelector('.ride .bike'), done=document.querySelector('.ride .done');
+  const wheels=bike.querySelectorAll('.wheel');
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lastY=scrollY, raf=null;
+  function upd(){
+    raf=null;
+    const max=document.documentElement.scrollHeight-innerHeight, p=max>0?Math.min(1,scrollY/max):0;
+    const x=p*(innerWidth-60);
+    bike.style.transform=`translateX(${x}px)`; done.style.width=(x+30)+'px';
+    bike.classList.toggle('back',scrollY<lastY);
+    if(!still) wheels.forEach(w=>w.style.transform=`rotate(${scrollY*0.9}deg)`);
+    lastY=scrollY;
+  }
+  addEventListener('scroll',()=>{if(!raf) raf=requestAnimationFrame(upd);},{passive:true});
+  addEventListener('resize',upd); upd();
+})();
+</script>
+</body>
+</html>
